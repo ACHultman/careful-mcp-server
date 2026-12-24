@@ -10,7 +10,7 @@ npx -y github:ACHultman/careful-mcp-server#v0.1.0 my-server
 
 That writes `my-server/`: a working stdio server with three example tools, a resource and a prompt, tests at three levels, CI for three operating systems, and a release workflow. It asks no questions. The project scores 100 on [mcp-pedant](https://github.com/ACHultman/mcp-pedant), and its own CI holds it there.
 
-The generator is one file with no dependencies. The project it writes does not depend on it. There is no framework and nothing to eject from: under 500 lines of source, which you can read end to end in ten minutes, and [a document that says why each piece is there](docs/why.md).
+The generator is one file with no dependencies. The project it writes does not depend on it. There is no framework and nothing to eject from: about 500 lines of source in three files, which you can read end to end in ten minutes, and [a document that says why each piece is there](docs/why.md).
 
 Node 22 or later. npm 12 needs `--allow-git=root` after `-y`. It is TypeScript, stdio first, and opinionated. [Scope](#scope) says what that leaves out.
 
@@ -25,7 +25,11 @@ Written to my-server/.
   cd my-server && npm install      # also builds
   npm run check       # lint, typecheck, tests, packed-tarball smoke test
   npm run pedant      # the review. It should have nothing to say.
+
+...
 ```
+
+It goes on to list what to change to make the project yours.
 
 The name comes from the directory. The GitHub owner comes from `git config github.user`, then `gh`, then a GitHub noreply address in `user.email`. The author comes from `git config user.name`. Each has a flag if the guess is wrong: `--owner`, `--author`, and `--description` for the one-line description. If it cannot work out the owner it stops and says so; it does not write a project full of placeholder URLs.
 
@@ -33,6 +37,8 @@ Then the review:
 
 ```
 $ npm run pedant
+
+mcp-pedant 0.2.0  node dist/index.js
 
 my-server 0.1.0  stdio, 2026-07-28 + 2025-11-25
 Grade A  100/100  0 high, 0 medium, 0 low, 0 info
@@ -124,9 +130,9 @@ That replaces the repository's files with the project, named after the directory
 
 ## Where it came from
 
-I wrote four MCP servers and a reviewer for them: [mcp-pedant](https://github.com/ACHultman/mcp-pedant), [receipts-mcp](https://github.com/ACHultman/receipts-mcp), [Blame](https://github.com/ACHultman/Blame), [make-the-ferry](https://github.com/ACHultman/make-the-ferry) and [too-loud](https://github.com/ACHultman/too-loud). This is what the four servers have in common, with the places they disagree settled one way:
+I wrote four MCP servers and a reviewer for them: [mcp-pedant](https://github.com/ACHultman/mcp-pedant), [receipts-mcp](https://github.com/ACHultman/receipts-mcp), [Blame](https://github.com/ACHultman/Blame), [make-the-ferry](https://github.com/ACHultman/make-the-ferry) and [too-loud](https://github.com/ACHultman/too-loud). This is what the four servers had in common at 0.1.0, with the places they disagreed settled one way:
 
-| Question | The servers | Here |
+| Question | The servers at 0.1.0 | Here |
 | --- | --- | --- |
 | A parameter the schema does not know | Three drop it silently (`z.object`). One refuses it (`z.strictObject`). | Refused. A dropped `tag` where `tags` was meant is a success with the wrong result. |
 | An unknown command-line argument | Two start the server anyway. Two exit with code 2. | Exit 2. A typo should not look like a hang. |
@@ -151,6 +157,13 @@ node scripts/verify.mjs --pedant --mcpb    # and audit it, and build its bundle 
 `template/` is the project, as a working project called `example-server`. You can `cd template && npm install && npm run check`. The generator copies it and replaces a handful of strings; there is no templating language to learn. CI generates a project on every push and runs that project's own checks on Linux, macOS and Windows, audits it with mcp-pedant, and installs the generator from git on npm 10, 11 and 12.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says what a change to the template needs, [SECURITY.md](SECURITY.md) says how to report a vulnerability, and [CHANGELOG.md](CHANGELOG.md) says what changed.
+
+## Related
+
+- [mcp-pedant](https://github.com/ACHultman/mcp-pedant): the reviewer. It audits an MCP server and cites the spec for each finding.
+- [mcp-stickler](https://github.com/ACHultman/mcp-stickler): the proxy. It sits between a client and a stdio server and enforces a policy.
+- [careful-mcp-server](https://github.com/ACHultman/careful-mcp-server): the starter. It writes a TypeScript MCP server that passes the review.
+- [claude-plugins](https://github.com/ACHultman/claude-plugins): the marketplace. It installs my MCP servers as Claude Code plugins.
 
 ## Licence
 
