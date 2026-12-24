@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.example-owner/example-server",
+  "title": "Example Server",
+  "description": "An MCP server that keeps short notes in a local file.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/example-owner/example-server#install",
+  "repository": {
+    "url": "https://github.com/example-owner/example-server",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/example-owner/example-server/releases/download/v0.1.0/example-server-0.1.0.mcpb",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "name": "careful-mcp-server",
+  "version": "0.1.0",
+  "description": "A starter for an MCP server in TypeScript that passes review: one command, a project you can read in ten minutes, an mcp-pedant score of 100.",
+  "license": "MIT",
+  "author": "Adam Hultman",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ACHultman/careful-mcp-server.git"
+  },
+  "homepage": "https://github.com/ACHultman/careful-mcp-server#readme",
+  "bugs": "https://github.com/ACHultman/careful-mcp-server/issues",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "template",
+    "starter",
+    "typescript",
+    "scaffold"
+  ],
+  "type": "module",
+  "bin": {
+    "careful-mcp-server": "bin/create.mjs"
+  },
+  "files": [
+    "bin",
+    "template",
+    "!template/node_modules",
+    "!template/dist",
+    "!template/build"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "verify": "node scripts/verify.mjs"
+  }
+}

@@ -1,0 +1,123 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  generated:
+    # Generate a project and run that project's own checks: install from its
+    # lockfile, lint, typecheck, tests in both protocol eras, packed-tarball smoke.
+    name: Generated project, Node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: [22, 24, 26]
+        include:
+          - os: macos-latest
+            node: 24
+          - os: windows-latest
+            node: 24
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - name: The generator's own tests
+        run: npm test
+      - name: Generate, install and check a project
+        run: node scripts/verify.mjs
+
+  pedant:
+    name: mcp-pedant audit of a generated project
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SAMPLE_SERVER_DATA_DIR: ${{ runner.temp }}/pedant-notes
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Generate, install and check a project
+        run: node scripts/verify.mjs "$RUNNER_TEMP/sample-server"
+      - name: The generated CI pins the same reviewer this job uses
+        run: grep -q 'uses: ACHultman/mcp-pedant@v0.2.0$' "$RUNNER_TEMP/sample-server/.github/workflows/ci.yml"
+      # The point of the template: no findings, at any severity that costs
+      # points, including when the writing tools are probed.
+      - uses: ACHultman/mcp-pedant@v0.2.0
+        with:
+          target: node ${{ runner.temp }}/sample-server/dist/index.js
+          fail-on: low
+          args: --probe-writes
+          pass-env: SAMPLE_SERVER_DATA_DIR
+      - name: The audit wrote nothing
+        run: test ! -e "$SAMPLE_SERVER_DATA_DIR"
+
+  template-route:
+    # "Use this template", then `node bin/create.mjs --here`.
+    name: Converted in place with --here
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Copy the repository the way "Use this template" would, and convert it
+        run: |
+          mkdir "$RUNNER_TEMP/made-from-template"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/made-from-template"
+          cd "$RUNNER_TEMP/made-from-template"
+          git init -q -b main
+          git remote add origin https://github.com/octo-cat/made-from-template.git
+          node bin/create.mjs --here --author "Octo Cat"
+          test "$(node -p "require('./package.json').mcpName")" = "io.github.octo-cat/made-from-template"
+      - name: The result installs and passes its own checks
+        working-directory: ${{ runner.temp }}/made-from-template
+        run: npm ci --no-audit --no-fund && npm run check
+
+  install:
+    # GitHub is the only place this is published, so the one command in the
+    # README is tested the way a user runs it: npx, a git spec, an empty cache.
+    name: Generate through npx from git, npm ${{ matrix.npm }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        npm: [10, 11, 12]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install -g npm@${{ matrix.npm }}
+      - name: npx from this commit, in an empty directory with an empty cache
+        shell: bash
+        env:
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          cd "$(mktemp -d)"
+          # A 12-character SHA, because npm 10 cannot install a git spec
+          # pinned to a full 40-character one. --allow-git=root is what npm 12
+          # requires; 10 and 11 accept and ignore it.
+          npx -y --allow-git=root --cache "$RUNNER_TEMP/npm-cache" \
+            "github:${GITHUB_REPOSITORY}#${SHA:0:12}" from-npx --owner octo-cat --author "Octo Cat"
+          echo "PROJECT=$PWD/from-npx" >> "$GITHUB_ENV"
+      # What npm packed is not what git holds: it drops some dotfiles. So the
+      # project written by the installed generator is installed and checked too.
+      - name: The project it wrote installs and passes its own checks
+        shell: bash
+        run: cd "$PROJECT" && npm ci --no-audit --no-fund && npm run check

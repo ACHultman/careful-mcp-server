@@ -1,0 +1,108 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: [22, 24, 26]
+        include:
+          - os: macos-latest
+            node: 24
+          - os: windows-latest
+            node: 24
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      # npm ci runs the prepare script, which is the build.
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      # In memory in both protocol eras, then the compiled binary over real stdio.
+      - run: npm test
+      - name: Packed tarball installs and serves
+        run: npm run smoke
+
+  pedant:
+    name: mcp-pedant audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # The audit calls search_notes, which is read-only, and with
+      # --probe-writes sends add_note and delete_note arguments their schemas
+      # reject. Nothing valid is written, and this is a throwaway directory.
+      EXAMPLE_SERVER_DATA_DIR: ${{ runner.temp }}/pedant-notes
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # The reviewer is pinned to a release tag so its rules hold still.
+      # Dependabot proposes the next one.
+      - uses: ACHultman/mcp-pedant@v0.2.0
+        with:
+          target: node dist/index.js
+          fail-on: low
+          args: --probe-writes
+          # The audited server gets PATH, HOME and little else unless a variable is named here.
+          pass-env: EXAMPLE_SERVER_DATA_DIR
+
+  install:
+    # GitHub is the only place this is published, so the install path is
+    # tested the way a user hits it: npx, a git spec, an empty cache.
+    name: Install from git, npm ${{ matrix.npm }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        npm: [10, 11, 12]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install -g npm@${{ matrix.npm }}
+      - name: Let git fetch this repository while it is private
+        # Does nothing for a public repository. Remove it once yours is.
+        env:
+          REPO_URL: github.com/${{ github.repository }}
+          TOKEN: ${{ github.token }}
+        run: |
+          git config --global url."https://x-access-token:${TOKEN}@${REPO_URL}".insteadOf "https://${REPO_URL}"
+          git config --global --add url."https://x-access-token:${TOKEN}@${REPO_URL}".insteadOf "ssh://git@${REPO_URL}"
+      - name: npx from this commit, in an empty directory with an empty cache
+        shell: bash
+        env:
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          want=$(node -p "require('./package.json').version")
+          cd "$(mktemp -d)"
+          # A 12-character SHA, because npm 10 cannot install a git spec
+          # pinned to a full 40-character one. --allow-git=root is what npm 12
+          # requires; 10 and 11 accept and ignore it.
+          got=$(npx -y --allow-git=root --cache "$RUNNER_TEMP/npm-cache" \
+            "github:${GITHUB_REPOSITORY}#${SHA:0:12}" --version)
+          echo "npm $(npm --version) installed $got, expected $want"
+          test "$got" = "$want"

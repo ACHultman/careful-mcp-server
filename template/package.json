@@ -1,0 +1,52 @@
+{
+  "name": "example-server",
+  "version": "0.1.0",
+  "mcpName": "io.github.example-owner/example-server",
+  "description": "An MCP server that keeps short notes in a local file.",
+  "license": "MIT",
+  "author": "Example Author",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/example-owner/example-server.git"
+  },
+  "homepage": "https://github.com/example-owner/example-server#readme",
+  "bugs": "https://github.com/example-owner/example-server/issues",
+  "keywords": [
+    "mcp",
+    "model-context-protocol"
+  ],
+  "type": "module",
+  "bin": {
+    "example-server": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke-packed.mjs",
+    "check": "npm run lint && npm run typecheck && npm test && npm run smoke",
+    "pedant": "npx -y --allow-git=root github:ACHultman/mcp-pedant#v0.2.0 --fail-on low --probe-writes -- node dist/index.js",
+    "mcpb": "node scripts/build-mcpb.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^22.19.0",
+    "eslint": "^10.17.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}
