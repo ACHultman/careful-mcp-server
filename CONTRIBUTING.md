@@ -20,7 +20,7 @@ CI runs the generator's tests and `verify` on Linux (Node 22, 24, 26), macOS and
 
 ## How the template works
 
-`template/` is a real project named `example-server`, owned by `example-owner`, written by `Example Author`. The generator copies it and replaces those strings, plus `EXAMPLE_SERVER` (the environment variable prefix) and `Example Server` (the title). That is the whole mechanism. If you add a file to the template, use those names in it and it will be renamed with the rest. `npm test` fails if any of them survives in a generated project.
+`template/` is a real project named `example-server`, owned by `example-owner`, written by `Example Author`. The generator copies it and replaces those strings, plus `EXAMPLE_SERVER` (the environment variable prefix), `Example Server` (the title), the one-line description and the year in the licence. That is the whole mechanism. If you add a file to the template, use those names in it and it will be renamed with the rest. `npm test` fails if any of them survives in a generated project.
 
 `template/gitignore` has no leading dot because npm leaves `.gitignore` files out of packages. The generator renames it.
 

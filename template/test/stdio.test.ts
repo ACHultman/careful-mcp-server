@@ -47,7 +47,7 @@ describe("the command line", () => {
     expect(run("--version")).toMatchObject({ status: 0, stdout: `${version}\n`, stderr: "" });
   });
 
-  it("prints help that names every environment variable it reads", () => {
+  it("prints help that names its environment variable", () => {
     const help = run("--help");
     expect(help.status).toBe(0);
     expect(help.stdout).toContain("EXAMPLE_SERVER_DATA_DIR");

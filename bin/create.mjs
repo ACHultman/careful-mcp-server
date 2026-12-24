@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The whole generator. It copies template/ and replaces five strings.
+// The whole generator. It copies template/ and replaces a handful of strings.
 // There is no templating language: template/ is a working project called
 // "example-server" by "example-owner", and this renames it.
 //
@@ -85,7 +85,7 @@ function inferOwner(cwd, here) {
 
 /** These values land inside JSON, TypeScript strings and Markdown. Keep them plain. */
 function checkText(what, value, max) {
-  if (value.length === 0 || value.length > max || /["\\`$<>\r\n]/.test(value)) {
+  if (value.length === 0 || value.length > max || /["\\`$<>\p{Cc}]/u.test(value)) {
     throw new UsageError(`The ${what} has to be 1 to ${max} characters, on one line, without quotes, backslashes, backticks, $ or angle brackets.`);
   }
   return value;
@@ -101,7 +101,7 @@ function parse(argv) {
     else if (arg === "--version" || arg === "-v") options.version = true;
     else if (arg === "--owner" || arg === "--author" || arg === "--description") {
       const value = argv[++i];
-      if (value === undefined) throw new UsageError(`${arg} needs a value.`);
+      if (value === undefined || value === "") throw new UsageError(`${arg} needs a value.`);
       options[arg.slice(2)] = value;
     } else if (arg.startsWith("-")) throw new UsageError(`Unknown option ${arg}.`);
     else positional.push(arg);
@@ -130,7 +130,7 @@ export function generate(target, { name, owner, author, description = DEFAULT_DE
   // npm leaves .gitignore files out of a package, so the template carries it under another name.
   renameSync(join(target, "gitignore"), join(target, ".gitignore"));
 
-  const replacements = [
+  const replacements = new Map([
     ["example-server", name],
     ["EXAMPLE_SERVER", envPrefixOf(name)],
     ["example-owner", owner],
@@ -138,10 +138,14 @@ export function generate(target, { name, owner, author, description = DEFAULT_DE
     ["Example Author", author],
     [DEFAULT_DESCRIPTION, description],
     ["Copyright (c) 2026", `Copyright (c) ${year}`],
-  ];
+  ]);
+  // One pass, so a new value that happens to contain an old one (a project
+  // called example-owner-tools) is not rewritten a second time.
+  const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp([...replacements.keys()].map(escape).join("|"), "g");
   for (const file of files(target)) {
     const before = readFileSync(file, "utf8");
-    const after = replacements.reduce((text, [from, to]) => text.replaceAll(from, to), before);
+    const after = before.replace(pattern, (found) => replacements.get(found));
     if (after !== before) writeFileSync(file, after);
   }
 }
@@ -164,6 +168,10 @@ function main(argv) {
     }
     if (/ACHultman\/careful-mcp-server(\.git)?$/i.test(origin)) {
       throw new UsageError("This is careful-mcp-server itself, not a copy of it. --here would delete the generator.");
+    }
+    // Everything but .git is about to go. Only do that when git can give all of it back.
+    if (!existsSync(join(target, ".git")) || ask("git", ["rev-parse", "--verify", "HEAD"], target) === "" || ask("git", ["status", "--porcelain"], target) !== "") {
+      throw new UsageError("--here deletes every file here except .git, so it needs a git repository with at least one commit and nothing uncommitted or untracked. Commit or remove what git status shows, then run it again.");
     }
   } else if (existsSync(target) && (!statSync(target).isDirectory() || readdirSync(target).length > 0)) {
     throw new UsageError(`${target} already exists and is not empty. Nothing was written.`);

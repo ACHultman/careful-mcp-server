@@ -110,7 +110,7 @@ The repository is also a template. Press "Use this template", clone your copy, a
 node bin/create.mjs --here
 ```
 
-That replaces the repository's files with the project, named after the directory, owned by whoever the `origin` remote says. Only `.git` survives. Commit the result. It refuses to run in this repository itself.
+That replaces the repository's files with the project, named after the directory, owned by whoever the `origin` remote says. Only `.git` survives, so it insists on a git repository with nothing uncommitted: whatever it deletes can be had back with `git checkout`. Commit the result. It refuses to run in this repository itself, going by the `origin` remote.
 
 ## Scope
 
@@ -124,7 +124,7 @@ That replaces the repository's files with the project, named after the directory
 
 ## Where it came from
 
-I wrote five MCP servers and a reviewer for them: [mcp-pedant](https://github.com/ACHultman/mcp-pedant), [receipts-mcp](https://github.com/ACHultman/receipts-mcp), [Blame](https://github.com/ACHultman/Blame), [make-the-ferry](https://github.com/ACHultman/make-the-ferry) and [too-loud](https://github.com/ACHultman/too-loud). This is what the four servers have in common, with the places they disagree settled one way:
+I wrote four MCP servers and a reviewer for them: [mcp-pedant](https://github.com/ACHultman/mcp-pedant), [receipts-mcp](https://github.com/ACHultman/receipts-mcp), [Blame](https://github.com/ACHultman/Blame), [make-the-ferry](https://github.com/ACHultman/make-the-ferry) and [too-loud](https://github.com/ACHultman/too-loud). This is what the four servers have in common, with the places they disagree settled one way:
 
 | Question | The servers | Here |
 | --- | --- | --- |
@@ -148,7 +148,7 @@ npm run verify       # generate a project, npm ci, and run its checks
 node scripts/verify.mjs --pedant --mcpb    # and audit it, and build its bundle (network)
 ```
 
-`template/` is the project, as a working project called `example-server`. You can `cd template && npm install && npm run check`. The generator copies it and replaces five strings; there is no templating language to learn. CI generates a project on every push and runs that project's own checks on Linux, macOS and Windows, audits it with mcp-pedant, and installs the generator from git on npm 10, 11 and 12.
+`template/` is the project, as a working project called `example-server`. You can `cd template && npm install && npm run check`. The generator copies it and replaces a handful of strings; there is no templating language to learn. CI generates a project on every push and runs that project's own checks on Linux, macOS and Windows, audits it with mcp-pedant, and installs the generator from git on npm 10, 11 and 12.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says what a change to the template needs, [SECURITY.md](SECURITY.md) says how to report a vulnerability, and [CHANGELOG.md](CHANGELOG.md) says what changed.
 

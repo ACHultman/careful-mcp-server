@@ -76,4 +76,18 @@ describe("the notes file", () => {
     utimesSync(lock, longAgo, longAgo);
     await expect(store.add("after the crash", [], now)).resolves.toMatchObject({ id: 1 });
   });
+
+  it("gives up on a live lock with a sentence, after waiting longer than a dead one lasts", async () => {
+    const { writeFileSync, utimesSync } = await import("node:fs");
+    const store = new NoteStore(dir);
+    const lock = `${store.file}.lock`;
+    writeFileSync(lock, "");
+    // Keep the lock looking fresh, as a process that is still working would.
+    const fresh = setInterval(() => { utimesSync(lock, new Date(), new Date()); }, 500);
+    try {
+      await expect(store.add("blocked", [], now)).rejects.toThrow(/is busy/);
+    } finally {
+      clearInterval(fresh);
+    }
+  });
 });

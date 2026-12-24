@@ -15,7 +15,7 @@ Rules: [`era/legacy-only`][r-era-legacy], [`era/modern-only`][r-era-modern], [`e
 
 ### stdout is the protocol
 
-`src/index.ts`. **MUST.** On stdio every line on stdout has to be a JSON-RPC message. One `console.log` is a parse error in a strict client and an unexplained hang in a lenient one. So the startup line goes to `console.error`, the `onerror` callback writes to stderr, and `--version` is the only code path that writes to stdout by hand, because then there is no protocol. `test/stdio.test.ts` starts the real binary and parses every line it prints.
+`src/index.ts`. **MUST.** On stdio every line on stdout has to be a JSON-RPC message. One `console.log` is a parse error in a strict client and an unexplained hang in a lenient one. So the startup line goes to `console.error`, the `onerror` callback writes to stderr, and `--version` and `--help` are the only code paths that write to stdout by hand, because then there is no protocol. `test/stdio.test.ts` starts the real binary and parses every line it prints.
 Rule: [`stdio/stdout-noise`][r-stdout]. Spec: [stdio][s-stdio].
 
 ### Exit when stdin closes
@@ -25,12 +25,12 @@ Rule: [`stdio/no-exit-on-eof`][r-eof]. Spec: [stdio, shutdown][s-shutdown].
 
 ### Answer the first request quickly
 
-`src/index.ts`. **Mine.** A host starts every configured server before the user can type, and gives up on slow ones. Nothing here happens before the first reply except reading two environment variables. The notes directory is not even created until the first write. If your server needs a download or a warm cache, do it when a tool first needs it.
+`src/index.ts`. **Mine.** A host starts every configured server before the user can type, and gives up on slow ones. Nothing here happens before the first reply except reading `package.json` for the version and a few environment variables. The notes directory is not even created until the first write. If your server needs a download or a warm cache, do it when a tool first needs it.
 Rule: [`stdio/slow-start`][r-slow].
 
 ### `--version`, `--help`, and no to anything else
 
-`src/index.ts`. **Mine.** No rule checks this. `--version` is the first line of every useful bug report and the cheapest possible install test: CI runs `npx <git spec> --version` on three npm versions. `--help` names every environment variable the server reads, and a test fails if it stops doing so. An unknown argument exits with code 2. The alternative is a typo that starts the server, which then waits on stdin for a client that is not there, and looks exactly like a hang. Neither path calls `process.exit()`, which can cut off output that is still on its way down a pipe.
+`src/index.ts`. **Mine.** No rule checks this. `--version` is the first line of every useful bug report and the cheapest possible install test: CI runs `npx <git spec> --version` on three npm versions. `--help` names the environment variable the server reads, and a test fails if it stops doing so. An unknown argument exits with code 2. The alternative is a typo that starts the server, which then waits on stdin for a client that is not there, and looks exactly like a hang. Neither path calls `process.exit()`, which can cut off output that is still on its way down a pipe.
 
 ### Say who you are, and how the tools fit together
 
@@ -78,7 +78,7 @@ Rules: [`call/validation-as-protocol-error`][r-val-proto], [`call/unknown-tool-n
 
 ### An unexpected exception tells the model nothing
 
-`src/server.ts`, the `failure` helper. **Mine.** If a handler throws, the SDK returns the exception's message to the model as an error result. For a bug, that message is whatever the exception said, `EACCES: permission denied, open '/Users/you/...'` or `Cannot read properties of undefined`: useless to the model, and not something to put in a transcript. Each handler catches. Errors the store expects (`StoreError`) are already sentences and pass through. Anything else is logged to stderr in full and reported to the model as a fault in the server, so it stops retrying and says so.
+`src/server.ts`, the `failure` helper. **Mine.** If a handler throws, the SDK returns the exception's message to the model as an error result. For a bug, that message is whatever the exception said, `EACCES: permission denied, open '/Users/you/...'` or `Cannot read properties of undefined`: useless to the model, and not something to put in a transcript. Each tool handler catches. Errors the store expects (`StoreError`) are already sentences and pass through. Anything else is logged to stderr in full and reported to the model as a fault in the server, so it stops retrying and says so.
 
 ### No credentials in arguments
 
@@ -94,11 +94,11 @@ Rules: [`protocol/list-failed`][r-list], [`resource/read-failed`][r-res-read], [
 
 ### One rule for where files go, on every OS
 
-`src/store.ts`, `defaultDataDir`. **Mine.** `$<NAME>_DATA_DIR` if set, else `$XDG_DATA_HOME`, else `%LOCALAPPDATA%` on Windows, else `~/.local/share`. Three details earn their lines. A leading `~/` in the variable is expanded, because MCP client config files pass environment values through without a shell, and an unexpanded `~` creates a directory named `~`. A relative value is refused at startup, because a server's working directory is whatever the client happened to start it in. A relative `XDG_DATA_HOME` is ignored, which is what the XDG specification says to do. The function takes the environment, the platform and the home directory as arguments, so all of this is tested on every OS without leaving the one the test runs on. The server prints the directory it chose to stderr at startup.
+`src/store.ts`, `defaultDataDir`. **Mine.** `$<NAME>_DATA_DIR` if set, else `$XDG_DATA_HOME`, else `%LOCALAPPDATA%` on Windows, else `~/.local/share`. Three details earn their lines. A leading `~/` in the variable is expanded, because MCP client config files pass environment values through without a shell, and an unexpanded `~` creates a directory named `~`. A relative value is refused at startup, because a server's working directory is whatever the client happened to start it in. A relative `XDG_DATA_HOME` is ignored, which is what the XDG specification says to do. The function takes the environment, the platform and the home directory as arguments, so the Windows branches are tested on Linux and the other way round. Path joining is still the host's, which is why CI also runs on all three. The server prints the directory it chose to stderr at startup.
 
 ### Writes that cannot leave half a file, from more than one process
 
-`src/store.ts`. **Mine.** Two clients on one machine means two copies of the server and one notes file. Writes go to a temp file and are renamed into place, so a crash leaves the old file or the new one. Read-modify-write cycles take a lock file created with the exclusive flag, and a lock older than ten seconds is treated as left behind by a process that died. `test/stdio.test.ts` starts six servers and has them all write at once. Remove the lock and that test fails: notes go missing. If your state is bigger than a small file, use SQLite, which is in Node as `node:sqlite` and does this properly.
+`src/store.ts`. **Mine.** Two clients on one machine means two copies of the server and one notes file. Writes go to a temp file and are renamed into place, so a crash leaves the old file or the new one. Read-modify-write cycles take a lock file created with the exclusive flag, and a lock older than five seconds is treated as left behind by a process that died. A writer waits eight before giving up, so it outlasts one. `test/stdio.test.ts` starts six servers and has them all write at once. Remove the lock and that test fails: notes go missing. If your state is bigger than a small file, use SQLite, which is in Node as `node:sqlite` and does this properly.
 
 ## Tests
 
@@ -119,7 +119,7 @@ Rules: [`era/legacy-only`][r-era-legacy], [`era/surface-drift`][r-era-drift]. Sp
 
 ### CI runs what a user will run
 
-`.github/workflows/ci.yml`. **Mine.** Three jobs. `check` runs lint, typecheck, tests and the tarball smoke test on Linux with Node 22, 24 and 26, and on macOS and Windows with Node 24: path handling, file locking and `.cmd` shims are where a server breaks on Windows. `pedant` audits the built server with mcp-pedant at `--fail-on low`, which means any finding that costs points fails the build, pinned to a release tag so a green run means the same thing next month. `install` runs `npx` against the commit under test with an empty cache on npm 10, 11 and 12, because that is the command in the README and each of those npm versions treats a git spec differently. Dependabot is configured to propose new pins for the actions, the reviewer included.
+`.github/workflows/ci.yml`. **Mine.** Three jobs. `check` runs lint, typecheck, tests and the tarball smoke test on Linux with Node 22, 24 and 26, and on macOS and Windows with Node 24: path handling, file locking and `.cmd` shims are where a server breaks on Windows. `pedant` audits the built server with mcp-pedant at `--fail-on low`, which means any finding that costs points fails the build, pinned to a release tag so a green run means the same thing next month. `install` runs `npx` against the commit under test with an empty cache on npm 10, 11 and 12, because that is the command in the README and each of those npm versions treats a git spec differently. Dependabot is configured to propose new pins for the actions, the reviewer included. It cannot see the same pin inside the `pedant` script in `package.json`, so a test fails until the two agree.
 
 ### Install from git: pin a tag, never a full SHA
 

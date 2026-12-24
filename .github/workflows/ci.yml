@@ -90,6 +90,8 @@ jobs:
           cd "$RUNNER_TEMP/made-from-template"
           git init -q -b main
           git remote add origin https://github.com/octo-cat/made-from-template.git
+          git add -A
+          git -c user.name="Octo Cat" -c user.email=octo@example.com commit -q -m "Initial commit"
           node bin/create.mjs --here --author "Octo Cat"
           test "$(node -p "require('./package.json').mcpName")" = "io.github.octo-cat/made-from-template"
       - name: The result installs and passes its own checks

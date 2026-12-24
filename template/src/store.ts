@@ -1,4 +1,4 @@
-import { mkdir, open, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
+import { mkdir, open, readFile, rename, rm, stat, unlink, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
 
@@ -30,9 +30,10 @@ export class StoreError extends Error {
 
 export const MAX_NOTES = 1000;
 
-const LOCK_WAIT_MS = 5000;
-/** A lock older than this was left behind by a process that died holding it. */
-const LOCK_STALE_MS = 10_000;
+/** A lock older than this was left behind by a process that died holding it. A write takes milliseconds. */
+const LOCK_STALE_MS = 5000;
+/** Longer than the stale window, so a waiter outlasts a dead process's lock instead of giving up on it. */
+const LOCK_WAIT_MS = 8000;
 
 /**
  * Where the notes live: $EXAMPLE_SERVER_DATA_DIR if set, otherwise
@@ -68,6 +69,18 @@ export function defaultDataDir(
         ? env.LOCALAPPDATA
         : join(home, ".local", "share");
   return join(base, "example-server");
+}
+
+function isNote(value: unknown): value is Note {
+  if (typeof value !== "object" || value === null) return false;
+  const note = value as Record<string, unknown>;
+  return (
+    Number.isInteger(note.id) &&
+    typeof note.text === "string" &&
+    typeof note.createdAt === "string" &&
+    Array.isArray(note.tags) &&
+    note.tags.every((tag) => typeof tag === "string")
+  );
 }
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -120,7 +133,8 @@ export class NoteStore {
     }
     try {
       const parsed = JSON.parse(text) as Partial<Record<keyof NotesFile, unknown>>;
-      if (parsed.version === 1 && Array.isArray(parsed.notes) && Number.isInteger(parsed.nextId)) {
+      const { version, nextId, notes } = parsed;
+      if (version === 1 && Number.isInteger(nextId) && (nextId as number) >= 1 && Array.isArray(notes) && notes.every(isNote)) {
         return parsed as NotesFile;
       }
     } catch {
@@ -132,8 +146,13 @@ export class NoteStore {
   /** Write beside the file and rename over it, so a crash cannot leave half a file. */
   async #write(data: NotesFile): Promise<void> {
     const temp = `${this.file}.${process.pid}.tmp`;
-    await writeFile(temp, `${JSON.stringify(data, null, 2)}\n`, { mode: 0o600 });
-    await rename(temp, this.file);
+    try {
+      await writeFile(temp, `${JSON.stringify(data, null, 2)}\n`, { mode: 0o600 });
+      await rename(temp, this.file);
+    } catch (error) {
+      await rm(temp, { force: true }).catch(() => undefined);
+      throw new StoreError(`Could not write the notes file at ${this.file}: ${codeOf(error) ?? "unknown error"}.`);
+    }
   }
 
   /**
@@ -142,7 +161,11 @@ export class NoteStore {
    * exclusive flag, which is atomic on every platform Node runs on.
    */
   async #exclusive<T>(work: () => Promise<T>): Promise<T> {
-    await mkdir(this.dir, { recursive: true, mode: 0o700 });
+    const unusable = (error: unknown) =>
+      new StoreError(`Could not write to the notes directory ${this.dir}: ${codeOf(error) ?? "unknown error"}.`);
+    await mkdir(this.dir, { recursive: true, mode: 0o700 }).catch((error: unknown) => {
+      throw unusable(error);
+    });
     const deadline = Date.now() + LOCK_WAIT_MS;
     for (;;) {
       try {
@@ -150,7 +173,11 @@ export class NoteStore {
         break;
       } catch (error) {
         // Windows reports EPERM for a lock file another process is deleting.
-        if (codeOf(error) !== "EEXIST" && codeOf(error) !== "EPERM") throw error;
+        // Anywhere else EPERM means what it says, and waiting will not help.
+        const contended = codeOf(error) === "EEXIST" || (codeOf(error) === "EPERM" && process.platform === "win32");
+        if (!contended) throw unusable(error);
+        // Two waiters can take over the same stale lock at the same instant.
+        // That needs a crash and a race together; when it matters, use SQLite.
         const age = await stat(this.#lock).then((s) => Date.now() - s.mtimeMs, () => 0);
         if (age > LOCK_STALE_MS) await unlink(this.#lock).catch(() => undefined);
         else if (Date.now() > deadline) {

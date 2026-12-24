@@ -57,7 +57,7 @@ describe.each(ERAS)("the server over $era", ({ mode, negotiated }) => {
     expect(hints.delete_note).toMatchObject({ readOnlyHint: false, destructiveHint: true, idempotentHint: true });
   });
 
-  it("declares in the schema every limit the handlers enforce", async () => {
+  it("declares in the schema the limits on what a call may send", async () => {
     const { tools } = await client.listTools();
     const props = (name: string) =>
       tools.find((tool) => tool.name === name)?.inputSchema.properties as Record<string, Record<string, unknown>>;
@@ -124,10 +124,10 @@ describe.each(ERAS)("the server over $era", ({ mode, negotiated }) => {
     ["a note that is too long", "add_note", { text: "x".repeat(2001) }, /at most 2000 characters/],
     ["too many tags", "add_note", { text: "ok", tags: "abcdefghi".split("") }, /At most 8 tags/],
     ["a tag with a space in it", "add_note", { text: "ok", tags: ["two words"] }, /short lowercase word/],
-    ["a misspelled parameter", "add_note", { text: "ok", tag: ["work"] }, /tag/],
-    ["a limit of zero", "search_notes", { limit: 0 }, /limit/],
-    ["an id that is not a number", "delete_note", { id: "1" }, /id/],
-    ["a missing id", "delete_note", {}, /id/],
+    ["a misspelled parameter", "add_note", { text: "ok", tag: ["work"] }, /Unrecognized key: "tag"/],
+    ["a limit of zero", "search_notes", { limit: 0 }, /limit: /],
+    ["an id that is not a number", "delete_note", { id: "1" }, /id: /],
+    ["a missing id", "delete_note", {}, /id: /],
   ])("answers %s with an isError result the model can act on", async (_label, tool, args, message) => {
     const result = await call(client, tool, args);
     expect(result.isError).toBe(true);
@@ -145,12 +145,31 @@ describe.each(ERAS)("the server over $era", ({ mode, negotiated }) => {
   it("reports an unreadable notes file as a tool error that names the file", async () => {
     await call(client, "add_note", { text: "fine" });
     const { writeFile } = await import("node:fs/promises");
-    await writeFile(store.file, "{ not json");
+    for (const broken of ["{ not json", '{"version":1,"nextId":1,"notes":[null]}', '{"version":1,"nextId":-5,"notes":[]}']) {
+      await writeFile(store.file, broken);
+      expect((await call(client, "search_notes")).isError, broken).toBe(true);
+      await expect(client.readResource({ uri: NOTES_URI }), broken).rejects.toThrow(/Move it aside/);
+    }
     for (const [tool, args] of [["search_notes", {}], ["add_note", { text: "x" }], ["delete_note", { id: 1 }]] as const) {
       const result = await call(client, tool, args);
       expect(result.isError).toBe(true);
       expect(textOf(result)).toContain(store.file);
     }
+  });
+
+  it("reports a notes directory it cannot write to as a tool error that names the directory", async () => {
+    const { writeFile } = await import("node:fs/promises");
+    const blocked = `${store.dir}/a-file-not-a-directory`;
+    await writeFile(blocked, "");
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    const other = serveStdio(() => createServer({ store: new NoteStore(blocked) }), { transport: serverSide });
+    const second = new Client({ name: "test", version: "0" }, { versionNegotiation: { mode } });
+    await second.connect(clientSide);
+    const result = await call(second, "add_note", { text: "nowhere to go" });
+    expect(result.isError).toBe(true);
+    expect(textOf(result)).toContain(`Could not write to the notes directory ${blocked}`);
+    await second.close();
+    await other.close();
   });
 
   // These are the client's mistakes, not the model's, so they are protocol errors.

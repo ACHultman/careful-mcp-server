@@ -85,6 +85,13 @@ test("writes a project named after the directory", () => {
   }
 });
 
+test("a name that contains one of the template's own names is not rewritten twice", () => {
+  assert.equal(run(["example-owner-tools", ...WHO]).status, 0);
+  const pkg = JSON.parse(readFileSync(join(work, "example-owner-tools", "package.json"), "utf8"));
+  assert.equal(pkg.name, "example-owner-tools");
+  assert.equal(pkg.mcpName, "io.github.octo-cat/example-owner-tools");
+});
+
 test("keeps the example's description when none is given, and says so", () => {
   const result = run(["plain", ...WHO]);
   assert.equal(result.status, 0, result.stderr);
@@ -105,6 +112,8 @@ test("refuses, with exit code 2 and nothing written", () => {
     [["x", ...WHO, "--description", "y".repeat(101)], /1 to 100 characters/],
     [["x", ...WHO, "--frobnicate"], /Unknown option --frobnicate/],
     [["x", "--owner"], /--owner needs a value/],
+    [["x", "--owner", ""], /--owner needs a value/],
+    [["x", ...WHO, "--author", "Ada\tTab"], /on one line/],
     [["x", "--here", ...WHO], /--here takes no directory/],
   ];
   for (const [args, message] of cases) {
@@ -135,9 +144,18 @@ test("--here turns a copy of this repository into the project, and keeps .git", 
   const git = (...args) => execFileSync("git", args, { cwd: copy, encoding: "utf8" });
   git("init", "-q", "-b", "main");
   git("remote", "add", "origin", "https://github.com/octo-cat/from-template.git");
+  const here = (...args) => spawnSync(process.execPath, [join(copy, "bin", "create.mjs"), "--here", ...args], { cwd: copy, encoding: "utf8" });
+
+  // Uncommitted work would be deleted for good, so it refuses until git has everything.
+  const dirty = here("--author", "Ada Lovelace");
+  assert.equal(dirty.status, 2);
+  assert.match(dirty.stderr, /nothing uncommitted or untracked/);
+  assert.ok(existsSync(join(copy, "bin", "create.mjs")));
+  git("add", "-A");
+  git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-q", "-m", "Initial commit");
 
   // No --owner: the repository's own remote says who owns it.
-  const result = spawnSync(process.execPath, [join(copy, "bin", "create.mjs"), "--here", "--author", "Ada Lovelace"], { cwd: copy, encoding: "utf8" });
+  const result = here("--author", "Ada Lovelace");
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /This repository is now the project/);
 

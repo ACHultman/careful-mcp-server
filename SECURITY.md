@@ -10,11 +10,11 @@ A weakness in the template is worth reporting even if it is small: it is copied 
 
 ## What the generator does
 
-`bin/create.mjs` copies the `template/` directory to the directory you name and replaces five strings in the copies. It runs `git config`, `git remote` and `gh api user` to work out a name and a GitHub login, and `git init` in the new directory. It makes no network request of its own, installs nothing, and runs no code from the template. It refuses a directory that exists and is not empty.
+`bin/create.mjs` copies the `template/` directory to the directory you name and replaces a handful of fixed strings in the copies. It runs `git config`, `git remote` and `gh api user` to work out a name and a GitHub login, and `git init` in the new directory. It makes no network request of its own, installs nothing, and runs no code from the template. It refuses a directory that exists and is not empty.
 
-`--here` deletes everything in the current directory except `.git`. It only runs in a directory that contains this repository's `bin/create.mjs` and `template/`, and refuses when the `origin` remote is this repository.
+`--here` deletes everything in the current directory except `.git`. It only runs in a git repository with no uncommitted or untracked files that contains this repository's `bin/create.mjs` and `template/`, and refuses when the `origin` remote is this repository. A clone of a fork of this repository passes those checks; what it deletes there is all in git.
 
-The values it substitutes (name, owner, author, description) are restricted to characters that cannot break out of the JSON, TypeScript and Markdown they are written into.
+The values it substitutes (name, owner, author, description) are restricted to printable characters that cannot break out of the JSON, TypeScript and Markdown they are written into.
 
 ## What it does not defend against
 

@@ -12,7 +12,7 @@ npm run pedant   # audit the built server with mcp-pedant
 
 CI runs `check` on Linux (Node 22, 24, 26), macOS and Windows, an [mcp-pedant](https://github.com/ACHultman/mcp-pedant) audit at `--fail-on low` with `--probe-writes`, and an install from git on npm 10, 11 and 12. A pull request needs all of it green.
 
-Nothing in the tests touches the network or your real notes. Every test gets its own temp directory.
+`npm test` touches neither the network nor your real notes: every test gets its own temp directory. `npm run smoke` runs `npm install`, so it needs the registry.
 
 ## The tests, by level
 
@@ -33,7 +33,7 @@ The version (`example-server --version`), Node version, operating system, the MC
 
 1. Bump `version` in `package.json` (`npm version --no-git-tag-version <x.y.z>` also updates the lockfile) and in `server.json`, in all three places it appears there.
 2. Move the "Unreleased" notes in `CHANGELOG.md` under the new version, with the date.
-3. Update the pinned tag in the README. `test/release.test.ts` fails if any of these disagree.
+3. Update the pinned tag in the README. `test/release.test.ts` fails if any of these disagree. It also fails if Dependabot has moved the mcp-pedant pin in `ci.yml` and the `pedant` script in `package.json` has not followed.
 4. Tag `vX.Y.Z` on `main` and publish a GitHub Release from the changelog entry.
 
 Publishing the release runs `.github/workflows/release.yml`, which checks the tag against `package.json`, runs `npm run check`, builds the MCP Bundle and attaches it and its `server.json` to the release. Nothing is published to npm or to the MCP Registry.

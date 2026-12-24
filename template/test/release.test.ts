@@ -58,6 +58,14 @@ describe("release metadata", () => {
     ]);
   });
 
+  it("audits with the same mcp-pedant release in CI and in `npm run pedant`", () => {
+    // Dependabot moves the pin in the workflow. It cannot see the one in a script string.
+    const inCi = /ACHultman\/mcp-pedant@(v[\d.]+)/.exec(read(".github/workflows/ci.yml"))?.[1];
+    const inScript = /ACHultman\/mcp-pedant#(v[\d.]+)/.exec(read("package.json"))?.[1];
+    expect(inCi).toBeTruthy();
+    expect(inScript).toBe(inCi);
+  });
+
   it("pins every install command in the README to this version's tag", () => {
     const specs = [...read("README.md").matchAll(new RegExp(`github:${slug}(#[\\w.-]+)?`, "g"))];
     expect(specs.length).toBeGreaterThan(0);
