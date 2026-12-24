@@ -5,7 +5,7 @@
 A starter for an MCP server in TypeScript. Start here and you pass review.
 
 ```sh
-npx -y github:ACHultman/careful-mcp-server#v0.1.0 my-server
+npx -y github:ACHultman/careful-mcp-server#v0.1.1 my-server
 ```
 
 That writes `my-server/`: a working stdio server with three example tools, a resource and a prompt, tests at three levels, CI for three operating systems, and a release workflow. It asks no questions. The project scores 100 on [mcp-pedant](https://github.com/ACHultman/mcp-pedant), and its own CI holds it there.
@@ -17,7 +17,7 @@ Node 22 or later. npm 12 needs `--allow-git=root` after `-y`. It is TypeScript, 
 ## What it does
 
 ```
-$ npx -y github:ACHultman/careful-mcp-server#v0.1.0 my-server
+$ npx -y github:ACHultman/careful-mcp-server#v0.1.1 my-server
 
 my-server, for github.com/ACHultman/my-server, by Adam Hultman.
 Written to my-server/.
@@ -38,13 +38,13 @@ Then the review:
 ```
 $ npm run pedant
 
-mcp-pedant 0.2.0  node dist/index.js
+mcp-pedant 0.3.0  node dist/index.js
 
 my-server 0.1.0  stdio, 2026-07-28 + 2025-11-25
 Grade A  100/100  0 high, 0 medium, 0 low, 0 info
 
 What I did
-  Connected over stdio speaking 2026-07-28 and 2025-11-25, first reply after 68 ms.
+  Connected over stdio speaking 2026-07-28 and 2025-11-25, first reply after 133 ms.
   Read 3 tools, 1 prompt and 1 resource.
   Called with no arguments, because they are declared read-only: search_notes.
   Sent arguments their own schema rejects: search_notes, add_note, delete_note.

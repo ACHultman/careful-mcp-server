@@ -1,6 +1,6 @@
 {
   "name": "careful-mcp-server",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A starter for an MCP server in TypeScript that passes review: one command, a project you can read in ten minutes, an mcp-pedant score of 100.",
   "license": "MIT",
   "author": "Adam Hultman",

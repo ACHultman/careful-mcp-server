@@ -3,7 +3,7 @@
 // There is no templating language: template/ is a working project called
 // "example-server" by "example-owner", and this renames it.
 //
-//   npx github:ACHultman/careful-mcp-server#v0.1.0 my-server
+//   npx github:ACHultman/careful-mcp-server#v0.1.1 my-server
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

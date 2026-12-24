@@ -55,10 +55,10 @@ jobs:
       - run: echo "SAMPLE_SERVER_DATA_DIR=$RUNNER_TEMP/pedant-notes" >> "$GITHUB_ENV"
       - name: The generated CI pins the same reviewer this job uses
         run: |
-          grep -q 'uses: ACHultman/mcp-pedant@v0.2.0$' "$RUNNER_TEMP/sample-server/.github/workflows/ci.yml"
+          grep -q 'uses: ACHultman/mcp-pedant@v0.3.0$' "$RUNNER_TEMP/sample-server/.github/workflows/ci.yml"
       # The point of the template: no findings, at any severity that costs
       # points, including when the writing tools are probed.
-      - uses: ACHultman/mcp-pedant@v0.2.0
+      - uses: ACHultman/mcp-pedant@v0.3.0
         with:
           target: node ${{ runner.temp }}/sample-server/dist/index.js
           fail-on: low
