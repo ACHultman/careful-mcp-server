@@ -54,7 +54,8 @@ jobs:
       # a job-level env block, where the runner context does not exist.
       - run: echo "SAMPLE_SERVER_DATA_DIR=$RUNNER_TEMP/pedant-notes" >> "$GITHUB_ENV"
       - name: The generated CI pins the same reviewer this job uses
-        run: grep -q 'uses: ACHultman/mcp-pedant@v0.2.0$' "$RUNNER_TEMP/sample-server/.github/workflows/ci.yml"
+        run: |
+          grep -q 'uses: ACHultman/mcp-pedant@v0.2.0$' "$RUNNER_TEMP/sample-server/.github/workflows/ci.yml"
       # The point of the template: no findings, at any severity that costs
       # points, including when the writing tools are probed.
       - uses: ACHultman/mcp-pedant@v0.2.0
@@ -65,6 +66,12 @@ jobs:
           pass-env: SAMPLE_SERVER_DATA_DIR
       - name: The audit wrote nothing
         run: test ! -e "$SAMPLE_SERVER_DATA_DIR"
+      # GitHub only parses workflows at the top of a repository, so nothing
+      # else would notice a mistake in the ones the template carries.
+      - name: The generated workflows are valid
+        run: |
+          bash <(curl -fsSL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint "$RUNNER_TEMP"/sample-server/.github/workflows/*.yml
 
   template-route:
     # "Use this template", then `node bin/create.mjs --here`.
