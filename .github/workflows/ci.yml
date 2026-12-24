@@ -43,8 +43,6 @@ jobs:
     name: mcp-pedant audit of a generated project
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      SAMPLE_SERVER_DATA_DIR: ${{ runner.temp }}/pedant-notes
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -52,6 +50,9 @@ jobs:
           node-version: 24
       - name: Generate, install and check a project
         run: node scripts/verify.mjs "$RUNNER_TEMP/sample-server"
+      # A throwaway notes directory for the audited server. Set here and not in
+      # a job-level env block, where the runner context does not exist.
+      - run: echo "SAMPLE_SERVER_DATA_DIR=$RUNNER_TEMP/pedant-notes" >> "$GITHUB_ENV"
       - name: The generated CI pins the same reviewer this job uses
         run: grep -q 'uses: ACHultman/mcp-pedant@v0.2.0$' "$RUNNER_TEMP/sample-server/.github/workflows/ci.yml"
       # The point of the template: no findings, at any severity that costs

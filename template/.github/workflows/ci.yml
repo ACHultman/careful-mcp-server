@@ -46,11 +46,6 @@ jobs:
     name: mcp-pedant audit
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      # The audit calls search_notes, which is read-only, and with
-      # --probe-writes sends add_note and delete_note arguments their schemas
-      # reject. Nothing valid is written, and this is a throwaway directory.
-      EXAMPLE_SERVER_DATA_DIR: ${{ runner.temp }}/pedant-notes
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -58,6 +53,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # The audit calls search_notes, which is read-only, and with
+      # --probe-writes sends add_note and delete_note arguments their schemas
+      # reject. Nothing valid is written, and this is a throwaway directory.
+      - run: echo "EXAMPLE_SERVER_DATA_DIR=$RUNNER_TEMP/pedant-notes" >> "$GITHUB_ENV"
       # The reviewer is pinned to a release tag so its rules hold still.
       # Dependabot proposes the next one.
       - uses: ACHultman/mcp-pedant@v0.2.0
@@ -67,6 +66,8 @@ jobs:
           args: --probe-writes
           # The audited server gets PATH, HOME and little else unless a variable is named here.
           pass-env: EXAMPLE_SERVER_DATA_DIR
+      - name: The audit wrote nothing
+        run: test ! -e "$EXAMPLE_SERVER_DATA_DIR"
 
   install:
     # GitHub is the only place this is published, so the install path is
