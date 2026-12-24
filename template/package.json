@@ -33,7 +33,7 @@
     "test": "vitest run",
     "smoke": "node scripts/smoke-packed.mjs",
     "check": "npm run lint && npm run typecheck && npm test && npm run smoke",
-    "pedant": "npx -y --allow-git=root github:ACHultman/mcp-pedant#v0.2.0 --fail-on low --probe-writes -- node dist/index.js",
+    "pedant": "npx -y --allow-git=root github:ACHultman/mcp-pedant#v0.3.0 --fail-on low --probe-writes -- node dist/index.js",
     "mcpb": "node scripts/build-mcpb.mjs"
   },
   "dependencies": {

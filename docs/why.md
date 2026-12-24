@@ -2,7 +2,7 @@
 
 The generated project is small on purpose, and nothing in it is decoration. This is the reason for each piece, the [mcp-pedant](https://github.com/ACHultman/mcp-pedant) rule that checks it where there is one, and the part of the specification it comes from. The spec links point at revision 2026-07-28.
 
-Read it next to the code. Each section names the file it is about. For the same ground as a checklist, see [What a careful MCP server looks like](https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/careful-server.md).
+Read it next to the code. Each section names the file it is about. For the same ground as a checklist, see [What a careful MCP server looks like](https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/careful-server.md).
 
 Three labels, borrowed from mcp-pedant, say how much weight a section carries. **MUST** and **SHOULD** are the spec's words. **Mine** is an opinion: the argument is in the paragraph, and you may disagree with it.
 
@@ -144,49 +144,49 @@ Rules: [`era/legacy-only`][r-era-legacy], [`era/surface-drift`][r-era-drift]. Sp
 - **A formatter.** Bring your own.
 - **Publishing to npm.** Everything here installs from GitHub. If you publish, the install section of the README and the `install` job in CI are the parts that change.
 
-[r-era-legacy]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#eralegacy-only
-[r-era-modern]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#eramodern-only
-[r-era-drift]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#erasurface-drift
-[r-stdout]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#stdiostdout-noise
-[r-eof]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#stdiono-exit-on-eof
-[r-slow]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#stdioslow-start
-[r-info]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#discoverserver-info-missing
-[r-instr]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#serverinstructions-missing
-[r-resulttype]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#protocolresult-type-missing
-[r-cache]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#protocolcache-hints-missing
-[r-version]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#protocolunsupported-version-accepted
-[r-method]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#protocolunknown-method
-[r-reserved]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#protocolreserved-error-code
-[r-desc-missing]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#tooldescription-missing
-[r-desc-thin]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#tooldescription-thin
-[r-desc-usage]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#tooldescription-no-usage-guidance
-[r-desc-long]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#tooldescription-too-long
-[r-param]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#toolparam-undescribed
-[r-invalid]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#callinvalid-input-accepted
-[r-open]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#toolno-params-open-schema
-[r-schema]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#toolinput-schema-invalid
-[r-bounds]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#toolsinputs-unbounded
-[r-ann-missing]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#toolannotations-missing
-[r-ann-default]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#tooldestructive-by-default
-[r-ann-contra]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#toolannotations-contradictory
-[r-ann-suspect]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#toolread-only-suspect
-[r-out-missing]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#tooloutput-schema-missing
-[r-out-violation]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#calloutput-schema-violation
-[r-out-text]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#callstructured-without-text
-[r-json-text]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#calljson-as-text
-[r-val-proto]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#callvalidation-as-protocol-error
-[r-unknown-tool]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#callunknown-tool-not-protocol-error
-[r-err-msg]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#callerror-without-message
-[r-no-reply]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#callno-reply
-[r-res-unknown]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#resourceunknown-uri-not-error
-[r-prompt-unknown]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#promptunknown-name-not-error
-[r-secret]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#toolsecret-argument
-[r-list]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#protocollist-failed
-[r-res-read]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#resourceread-failed
-[r-prompt-get]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#promptget-failed
-[r-res-desc]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#resourcedescription-missing
-[r-prompt-desc]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#promptdescription-missing
-[r-origin]: https://github.com/ACHultman/mcp-pedant/blob/v0.2.0/docs/rules.md#httporigin-not-validated
+[r-era-legacy]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#eralegacy-only
+[r-era-modern]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#eramodern-only
+[r-era-drift]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#erasurface-drift
+[r-stdout]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#stdiostdout-noise
+[r-eof]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#stdiono-exit-on-eof
+[r-slow]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#stdioslow-start
+[r-info]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#discoverserver-info-missing
+[r-instr]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#serverinstructions-missing
+[r-resulttype]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#protocolresult-type-missing
+[r-cache]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#protocolcache-hints-missing
+[r-version]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#protocolunsupported-version-accepted
+[r-method]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#protocolunknown-method
+[r-reserved]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#protocolreserved-error-code
+[r-desc-missing]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#tooldescription-missing
+[r-desc-thin]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#tooldescription-thin
+[r-desc-usage]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#tooldescription-no-usage-guidance
+[r-desc-long]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#tooldescription-too-long
+[r-param]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#toolparam-undescribed
+[r-invalid]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#callinvalid-input-accepted
+[r-open]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#toolno-params-open-schema
+[r-schema]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#toolinput-schema-invalid
+[r-bounds]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#toolsinputs-unbounded
+[r-ann-missing]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#toolannotations-missing
+[r-ann-default]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#tooldestructive-by-default
+[r-ann-contra]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#toolannotations-contradictory
+[r-ann-suspect]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#toolread-only-suspect
+[r-out-missing]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#tooloutput-schema-missing
+[r-out-violation]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#calloutput-schema-violation
+[r-out-text]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#callstructured-without-text
+[r-json-text]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#calljson-as-text
+[r-val-proto]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#callvalidation-as-protocol-error
+[r-unknown-tool]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#callunknown-tool-not-protocol-error
+[r-err-msg]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#callerror-without-message
+[r-no-reply]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#callno-reply
+[r-res-unknown]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#resourceunknown-uri-not-error
+[r-prompt-unknown]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#promptunknown-name-not-error
+[r-secret]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#toolsecret-argument
+[r-list]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#protocollist-failed
+[r-res-read]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#resourceread-failed
+[r-prompt-get]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#promptget-failed
+[r-res-desc]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#resourcedescription-missing
+[r-prompt-desc]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#promptdescription-missing
+[r-origin]: https://github.com/ACHultman/mcp-pedant/blob/v0.3.0/docs/rules.md#httporigin-not-validated
 
 [s-versioning]: https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning
 [s-negotiation]: https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning#protocol-version-negotiation
