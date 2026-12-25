@@ -34,6 +34,7 @@
   },
   "scripts": {
     "test": "node --test \"test/*.test.mjs\"",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "hero": "node scripts/render-hero.mjs"
   }
 }

@@ -4,6 +4,13 @@
 
 A starter for an MCP server in TypeScript. Start here and you pass review.
 
+<picture>
+  <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset=".github/readme/hero-dark-narrow.svg">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-dark.svg">
+  <source media="(max-width: 640px)" srcset=".github/readme/hero-light-narrow.svg">
+  <img src=".github/readme/hero-light.svg" width="836" alt="Terminal output of two commands. First the generator: my-server, for github.com/ACHultman/my-server, by Adam Hultman, written to my-server, followed by the three commands to run next: npm install, npm run check and npm run pedant. Then npm run pedant in the new project: mcp-pedant 0.3.0 audits my-server 0.1.0 over stdio in both protocol eras and reports Grade A, 100 out of 100, with no findings at any severity. It lists what the audit did and closes: Nothing to fix. I looked twice, which for a deterministic tool was a waste of both our time.">
+</picture>
+
 ```sh
 npx -y github:ACHultman/careful-mcp-server#v0.1.1 my-server
 ```

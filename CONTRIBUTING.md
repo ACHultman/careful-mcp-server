@@ -44,6 +44,10 @@ CI runs the generator's tests and `verify` on Linux (Node 22, 24, 26), macOS and
 - A templating engine.
 - HTTP, authorization or deployment. See "What is not here" in `docs/why.md`.
 
+## The README picture
+
+The terminal picture at the top of the README is drawn from real output by `scripts/render-hero.mjs`. If you change what the generator prints, or move the mcp-pedant pin, run `npm run hero`, look at the four files in `.github/readme/`, and commit them. It generates a project, installs it and audits it, so it needs the network, and the audit includes a response time, so it is not checked in CI. The header of the script says what is cut and what styling is added.
+
 ## Releasing
 
 Bump `version` in `package.json`, move the "Unreleased" notes in `CHANGELOG.md` under the new version, and update the pinned tag in the README and in the header of `bin/create.mjs`. `npm test` fails if the README pin disagrees with `package.json`. Then tag `vX.Y.Z` on `main` and publish a GitHub Release from the changelog entry.
